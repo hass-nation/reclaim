@@ -1,5 +1,9 @@
 # reclaim
 
+[![ci](https://github.com/hass-nation/reclaim/actions/workflows/ci.yml/badge.svg)](https://github.com/hass-nation/reclaim/actions/workflows/ci.yml)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+
 Find and delete the build output and caches eating your disk — without deleting
 anything you can't get back.
 
