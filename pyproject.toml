@@ -42,7 +42,7 @@ Changelog = "https://github.com/hass-nation/reclaim/releases"
 reclaim = "reclaim.cli:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "ruff>=0.5"]
+dev = ["pytest>=7", "ruff>=0.5", "tomli>=2; python_version < '3.11'"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

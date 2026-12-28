@@ -1,8 +1,14 @@
 from __future__ import annotations
 
 import pathlib
+import sys
 
-import tomllib
+# tomllib arrived in 3.11, and this package supports 3.10, so the backport is a
+# dev dependency there. Only the tests need it: nothing at runtime reads TOML.
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 import reclaim
 
