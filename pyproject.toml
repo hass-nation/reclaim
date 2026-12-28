@@ -1,23 +1,42 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "reclaim-disk"
+# The distribution name is not "reclaim": that is taken on PyPI by an event
+# sourcing framework, and "reclaim-disk" by a disk cleaner of its own. The
+# installed command is still ``reclaim``.
+name = "reclaim-space"
 version = "0.1.0"
 description = "Find and delete the build output and caches eating your disk."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
-keywords = ["disk", "cleanup", "node_modules", "cache", "build"]
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["disk", "cleanup", "node_modules", "cache", "build", "devtools"]
 classifiers = [
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: System :: Filesystems",
+    "Topic :: Utilities",
+    "Typing :: Typed",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/hass-nation/reclaim"
+Source = "https://github.com/hass-nation/reclaim"
+Issues = "https://github.com/hass-nation/reclaim/issues"
+Changelog = "https://github.com/hass-nation/reclaim/releases"
 
 [project.scripts]
 reclaim = "reclaim.cli:main"

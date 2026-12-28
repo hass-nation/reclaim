@@ -4,7 +4,7 @@
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-Find and delete the build output and caches eating your disk — without deleting
+Find and delete the build output and caches eating your disk, without deleting
 anything you can't get back.
 
 ```
@@ -24,20 +24,20 @@ $ reclaim ~/code
 
 No dependencies, Python 3.10+, one command.
 
-## Why not just delete every `node_modules`
+## Why not just delete every node_modules
 
 Because `build`, `dist`, `target`, `bin`, `obj` and `vendor` are ordinary
 directory names. Somebody keeps photos in a directory called `target`, and a
 tool that deletes it by name is a tool that eventually destroys real work.
 
-Every rule here requires a **marker** — a file proving a build system owns the
+Every rule here requires a **marker**: a file proving a build system owns the
 directory. `target` counts only beside a `Cargo.toml`; `obj` only beside a
 `.csproj`; `build` only beside a `CMakeLists.txt`, `pom.xml`, `Makefile`,
 `build.gradle` or `meson.build`. Without the marker the directory is left
 alone, and `reclaim rules` prints the full table.
 
 Deletion is also guarded. It refuses a filesystem root, the directory being
-scanned, anything outside it, and anything containing a `.git` — whatever it is
+scanned, anything outside it, and anything containing a `.git`: whatever it is
 called, a directory with a checkout inside is not build output.
 
 ## What it costs to undo
@@ -82,7 +82,7 @@ These are the reasons the code is longer than a `du | grep` one-liner.
 
 **Junctions.** `os.path.islink()` returns `False` for a Windows directory
 junction. A scanner that trusts it walks through the junction and counts the
-target's bytes a second time — or, when the junction points at an ancestor,
+target's bytes a second time, or, when the junction points at an ancestor,
 never finishes. `reclaim` tests the reparse attribute instead, which catches
 junctions, volume mount points, app-execution stubs and cloud placeholders in
 one check, including reparse tags invented after this was written.
@@ -91,7 +91,7 @@ one check, including reparse tags invented after this was written.
 `MAX_PATH`, and the plain Windows API cannot open them at all. Every path is
 converted to extended form first. This is not theoretical: `pathlib` cannot
 even *create* such a tree, so the tests build their fixtures through the same
-code path — and `Path.exists()` reports `False` for a long path whether or not
+code path, and `Path.exists()` reports `False` for a long path whether or not
 anything is there, which is its own trap.
 
 **Hard links.** Package managers hard-link to a content-addressed store, so the
@@ -99,9 +99,12 @@ same bytes appear under many names. `--exact` stats each file and counts each
 `(device, inode)` once; without it a pnpm store reports a multiple of the space
 it really uses. It is off by default because it costs a syscall per file.
 
-**Size on disk ≠ file length.** `--exact` also reads the real allocated size,
-which differs wherever the filesystem compresses or sparsifies, via
-`GetCompressedFileSizeW` on Windows and `st_blocks` elsewhere.
+**Size on disk is not file length.** `--exact` reports what the volume actually
+spends, which is two corrections to the length: `GetCompressedFileSizeW` for
+compressed and sparse files, then rounding up to the volume's allocation unit.
+That second step matters most for the trees this tool hunts: a `__pycache__`
+full of small `.pyc` files costs several times what its contents measure. On
+Linux and macOS `st_blocks` already covers both.
 
 **The Recycle Bin can refuse.** The shell API takes no extended-path prefix, so
 a deep tree cannot be recycled at all. `reclaim` reports that rather than
@@ -116,21 +119,39 @@ swallowed. Reporting a smaller number is worse than admitting a gap.
 
 ## Accuracy
 
-Totals were checked against an independent measurement of the same tree:
+Totals were checked against an independent measurement of the same trees:
 
 ```
-reclaim scan   →  87578 files, 8401396201 bytes
-PowerShell     →  87578 files, 8401396201 bytes
+                      files        apparent        on disk
+reclaim scan          87578      8401396201              -
+PowerShell            87578      8401396201              -
+
+reclaim scan --exact   1330        32273566       35508224
+PowerShell             1330        32273566       35508224
 ```
 
-65 tests cover the symlink loop, the junction, the long path, hard-link
-deduplication, every marker rule, and each refusal in the delete guard.
+The second pair is the one worth checking: 3.2 MB of that tree is cluster
+slack, and a tool that reports only the first number is wrong by that much.
+
+71 tests cover the symlink loop, the junction, the long path, hard-link
+deduplication, cluster rounding, every marker rule, and each refusal in the
+delete guard. CI runs them on Windows, Linux and macOS.
 
 ## Install
 
 ```bash
-pip install -e .
+pip install reclaim-space
 ```
+
+The distribution is `reclaim-space` because `reclaim` and `reclaim-disk` are
+both taken on PyPI; the installed command is `reclaim`. From a checkout:
+
+```bash
+pip install -e ".[dev]"
+```
+
+Releasing is automated through PyPI Trusted Publishing. See
+[RELEASING.md](RELEASING.md).
 
 ## Limitations
 
@@ -138,7 +159,7 @@ pip install -e .
   CMake/Meson projects. Other ecosystems need a rule added to `rules.py`.
 - It does not touch user-level caches (`~/.npm`, `~/.cargo`, pip's wheel cache).
   Those are shared across projects and deserve their own decision.
-- `--exact` is roughly 3× slower, since it stats every file rather than reusing
+- `--exact` is roughly 3x slower, since it stats every file rather than reusing
   the directory entry.
 - Age comes from the directory's own mtime, which some tools refresh on read.
 
